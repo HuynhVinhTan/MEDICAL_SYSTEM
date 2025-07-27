@@ -1,6 +1,9 @@
-from sqlalchemy.ext.asyncio import AsyncSession
+from datetime import datetime
 from sqlalchemy import select
+
+from app.users.schemas.schedule import ScheduleDoctorCreate
 from core.models.user import User
+from core.models.appointement import ScheduleDoctor
 from pydantic import EmailStr
 from sqlalchemy.ext.asyncio import AsyncSession
 from core.utils.hashing import Hash
@@ -33,3 +36,17 @@ async def verify_authention(username: str, password: str, db: AsyncSession):
     if not Hash.verify(password, user.password):
         return None
     return user
+
+
+async def verify_schedule(schedule_add: ScheduleDoctorCreate, db: AsyncSession):
+    if schedule_add.start_time >= schedule_add.end_time:
+        return False
+    stmt = select(ScheduleDoctor).where(
+        ScheduleDoctor.doctor_id == schedule_add.doctor_id,
+        ScheduleDoctor.end_time <= schedule_add.start_time,
+        ScheduleDoctor.start_time >= schedule_add.end_time)
+    result = await db.execute(stmt)
+    schedule = result.scalar_one_or_none()
+    if schedule:
+        return False
+    return True

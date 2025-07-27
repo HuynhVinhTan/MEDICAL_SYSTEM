@@ -1,4 +1,3 @@
-from datetime import datetime
 from sqlalchemy import select
 
 from app.users.schemas.schedule import ScheduleDoctorCreate
@@ -7,8 +6,11 @@ from core.models.appointement import ScheduleDoctor
 from pydantic import EmailStr
 from sqlalchemy.ext.asyncio import AsyncSession
 from core.utils.hashing import Hash
-
-from core.common.constants import RoleEnum  # nếu bạn dùng Enum như vậy
+from core.common.constants import RoleEnum
+from datetime import datetime, timezone
+from fastapi import HTTPException, status
+from app.users.schemas.doctorCertificate import createDoctorCertificate as doctorCertificateSchema
+from core.models.certificate import DoctorCertificate
 
 async def verify_db(email: EmailStr, name: str, role: str, db: AsyncSession):
     query = select(User).where(User.email == email)
@@ -50,3 +52,18 @@ async def verify_schedule(schedule_add: ScheduleDoctorCreate, db: AsyncSession):
     if schedule:
         return False
     return True
+
+
+async def verify_DoctorCertificate(required: doctorCertificateSchema, db: AsyncSession):
+    today = datetime.now(timezone.utc)
+    if required.archived_dateTime > today:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                            detail="The day is in the future")
+    stmt = select(DoctorCertificate).where(DoctorCertificate.doctor_id == required.doctor_id,
+                                           DoctorCertificate.certificate_id == required.certificate_id)
+    result = await db.execute(stmt)
+    doctor_certificate = result.scalars().all()
+    if doctor_certificate:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                            detail="Doctor certificate already exists")
+    return None

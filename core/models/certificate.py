@@ -9,6 +9,7 @@ class DoctorCertificate(Base):
     # Forkey
     doctor_id = Column(Integer, ForeignKey('doctor.id'))
     certificate_id = Column(Integer, ForeignKey('certificate.id'))
+    archived_dateTime = Column(DateTime(timezone=True), nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     # realtionship
@@ -20,7 +21,8 @@ class DoctorCertificate(Base):
 class Certificate(Base):
     __tablename__ = 'certificate'
     id = Column(Integer, primary_key=True)
-    archived_id = Column(DateTime(timezone=True), nullable=False)
+    certificate_name = Column(String, nullable=False)
+    certificate_code = Column(String, nullable=False, unique=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
     # relationship

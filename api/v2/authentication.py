@@ -7,7 +7,7 @@ from core.services.authention import login as LOGIN
 
 Login = APIRouter(
     prefix="/v2/login",
-    tags=["authentication"]
+    tags=["Authentication"]
 )
 
 

@@ -42,7 +42,7 @@ async def verify_authention(username: str, password: str, db: AsyncSession):
 
 async def verify_schedule(schedule_add: ScheduleDoctorCreate, db: AsyncSession):
     if schedule_add.start_time >= schedule_add.end_time:
-        return False
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,detail="The start time cannot be greater than the end time")
     stmt = select(ScheduleDoctor).where(
         ScheduleDoctor.doctor_id == schedule_add.doctor_id,
         ScheduleDoctor.end_time <= schedule_add.start_time,

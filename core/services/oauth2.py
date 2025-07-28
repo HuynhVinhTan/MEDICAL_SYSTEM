@@ -1,6 +1,6 @@
 from fastapi.security import OAuth2PasswordBearer
 from fastapi import Depends, HTTPException, status
-from core.utils import token
+from core.utils.token import verify_token
 from core.common.database import get_async_db_session
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -12,4 +12,4 @@ async def authenticate_token(token_client : str = Depends(oauth2_scheme), db: As
         detail="Could not validate credentials",
         headers={"WWW-Authenticate": "Bearer"},
     )
-    return await token.verify_token(token_client, credentials_exception, db)
+    return await verify_token(token_client, credentials_exception, db)

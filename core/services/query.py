@@ -11,7 +11,6 @@ from datetime import datetime, timezone
 from fastapi import HTTPException, status
 from app.users.schemas.doctorCertificate import createDoctorCertificate as doctorCertificateSchema
 from core.models.certificate import DoctorCertificate
-from core.services.role_base import require_role
 
 
 
@@ -19,19 +18,13 @@ class verifier:
     def __init__(self, db: AsyncSession):
         self.db=db
 
-    async def validate_user_info(self, email: EmailStr, name: str, role: str):
-        query = select(User).where(User.email == email)
+    async def validate_user_info(self, id: int, email: EmailStr, name: str, role: str):
+        query = select(User).where(User.id == id, User.email == email, User.role == role)
         result = await self.db.execute(query)
         user = result.scalar_one_or_none()
         if not user:
             return False
         if user.name.strip().lower() != name.strip().lower():
-            return False
-        if isinstance(user.role, RoleEnum):
-            user_role = user.role.value
-        else:
-            user_role = str(user.role)
-        if user_role != role:
             return False
         return True
 
@@ -70,6 +63,25 @@ class verifier:
         return None
 
 
+    @staticmethod
+    async def canViewUser( user_id: int, request_role: RoleEnum, target_role: RoleEnum, target_id: int):
+        if request_role == RoleEnum.ADMIN:
+            return True
+        elif request_role == RoleEnum.DOCTOR and target_role == RoleEnum.PATIENT:
+            return True
+        elif request_role == RoleEnum.DOCTOR and target_role == RoleEnum.DOCTOR:
+            if user_id == target_id:
+                return True
+            else:
+                raise HTTPException(status_code=403, detail="You do not have permission to view this user")
+        else:
+            if user_id == target_id:
+                return True
+            else:
+                raise HTTPException(status_code=403, detail="You do not have permission to view this user")
+
+
+
     async def DoctorCertificate(self, required: doctorCertificateSchema):
         verifier.validDay(required.archived_dateTime)
         stmt = select(DoctorCertificate).where(DoctorCertificate.doctor_id == required.doctor_id,
@@ -89,9 +101,9 @@ class verifier:
         user_info = result.scalar_one_or_none()
         if not user_info:
             raise HTTPException(status_code=404, detail="User not found")
-        if role == RoleEnum.ADMIN and require_role([RoleEnum.ADMIN]):
+        if role == RoleEnum.ADMIN :
             stmt = select(Admin).where(Admin.id == user_id)
-        elif role == RoleEnum.DOCTOR and require_role([RoleEnum.ADMIN, RoleEnum.DOCTOR]):
+        elif role == RoleEnum.DOCTOR:
             stmt = select(Doctor).where(Doctor.id == user_id)
         elif role == RoleEnum.PATIENT:
             stmt = select(Patient).where(Patient.id == user_id)

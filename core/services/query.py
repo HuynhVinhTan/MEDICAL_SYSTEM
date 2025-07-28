@@ -47,7 +47,7 @@ class verifier:
 
     async def schedule(self, schedule_add: ScheduleDoctorCreate):
         if schedule_add.start_time >= schedule_add.end_time:
-            return False
+            raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="The start time must be later than the end time")
         stmt = select(ScheduleDoctor).where(
             ScheduleDoctor.doctor_id == schedule_add.doctor_id,
             ScheduleDoctor.end_time <= schedule_add.start_time,

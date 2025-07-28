@@ -1,5 +1,5 @@
 from . import MSBaseSchema, MSTimestamp
-from . import GenderEnum, RoleEnum
+from . import GenderEnum
 from typing import Optional
 from pydantic import EmailStr
 

@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 from fastapi import HTTPException, status
 from app.users.schemas.doctorCertificate import createDoctorCertificate as doctorCertificateSchema
 from core.models.certificate import DoctorCertificate
+from core.services.role_base import require_role
 
 
 
@@ -88,9 +89,9 @@ class verifier:
         user_info = result.scalar_one_or_none()
         if not user_info:
             raise HTTPException(status_code=404, detail="User not found")
-        if role == RoleEnum.ADMIN:
+        if role == RoleEnum.ADMIN and require_role([RoleEnum.ADMIN]):
             stmt = select(Admin).where(Admin.id == user_id)
-        elif role == RoleEnum.DOCTOR:
+        elif role == RoleEnum.DOCTOR and require_role([RoleEnum.ADMIN, RoleEnum.DOCTOR]):
             stmt = select(Doctor).where(Doctor.id == user_id)
         elif role == RoleEnum.PATIENT:
             stmt = select(Patient).where(Patient.id == user_id)

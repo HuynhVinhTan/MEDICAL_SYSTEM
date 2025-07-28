@@ -1,5 +1,4 @@
-from core.schemas.base import MSBaseSchema, MSTimestamp
-from datetime import datetime, timezone
+from core.schemas.base import MSBaseSchema
 
 
 class createCertificates(MSBaseSchema):

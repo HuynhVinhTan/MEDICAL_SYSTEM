@@ -1,13 +1,9 @@
 from app.users.schemas.patient import PatientCreate
-from fastapi import APIRouter, Depends, status, Query
+from fastapi import APIRouter, Depends, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from core.common.constants import RoleEnum
 from core.common.database import get_async_db_session
 from core.services.register import register_patient as register_patientService
-from app.users.schemas.patient import PatientRead
-from app.users.schemas.admin import AdminRead
-from app.users.schemas.doctor import DoctorRead
 
 from typing import Union
 

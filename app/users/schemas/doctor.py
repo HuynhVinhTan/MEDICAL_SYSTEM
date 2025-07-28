@@ -6,6 +6,8 @@ from typing import Optional
 class DoctorCreate(UserCreate):
     specialization: str
     graduated_at: str
+    class Config:
+        from_attributes = True
 
 class DoctorRead(DoctorCreate):
     created_at: MSTimestamp

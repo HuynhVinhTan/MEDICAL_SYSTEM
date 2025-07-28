@@ -1,4 +1,4 @@
-from . import MSBaseSchema, MSTimestamp
+from . import MSBaseSchema
 from pydantic import EmailStr
 
 class Token(MSBaseSchema):

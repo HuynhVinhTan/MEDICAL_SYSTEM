@@ -11,7 +11,7 @@ from config import (JWT_ACCESS_SECRET_KEY,
 from pydantic import EmailStr
 
 from app.users.schemas import TokenData
-from core.services.query import verify_db
+from core.services.query import verifier
 from sqlalchemy.ext.asyncio import AsyncSession
 
 
@@ -43,8 +43,9 @@ async def verify_token(token: str, credentials_exception, db: AsyncSession):
         payload = jwt.decode(token, JWT_ACCESS_SECRET_KEY, algorithms=[ALGORITHM])
         email : EmailStr = payload.get("subEmail")
         name: str = payload.get("subName")
-        role : str = payload.get("role")
-        if not await verify_db(email, name, role, db):
+        role: str = payload.get("role")
+        db_verifier = verifier(db)
+        if not await db_verifier.validate_user_info(email, name, role):
             raise credentials_exception
         token_data = TokenData(email=email, name=name, role = role)
     except JWTError:

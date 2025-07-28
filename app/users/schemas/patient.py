@@ -1,19 +1,19 @@
-from .doctor import DoctorRead, DoctorBase
-from .user import UserBase, UserUpdate, UserCreate
+from .user import UserCreate
 from . import MSBaseSchema, MSTimestamp
 from typing import Optional
 
-class PatientBase(MSBaseSchema):
-    pass
 
 class PatientCreate(UserCreate):
     job: str
     insurance_number: str
 
-class PatientUpdate():
+    class Config:
+        from_attributes = True
+
+class PatientUpdate(MSBaseSchema):
     job: Optional[str]
     insurance_number: Optional[str]
 
-class PatientRead(PatientBase):
+class PatientRead(PatientCreate):
     created_at: MSTimestamp
     updated_at: MSTimestamp

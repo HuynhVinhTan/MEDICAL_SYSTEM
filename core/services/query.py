@@ -1,6 +1,7 @@
 from sqlalchemy import select
 from app.users.schemas.schedule import ScheduleDoctorCreate
-from core.models.user import User
+from core.models import Patient
+from core.models.user import User, Admin, Doctor
 from core.models.appointement import ScheduleDoctor
 from pydantic import EmailStr
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -78,3 +79,22 @@ class verifier:
             raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                                 detail="Doctor certificate already exists")
         return None
+
+
+
+    async def checkUser(self, user_id: int, role: RoleEnum):
+        stmt = select(User).where(User.id == user_id, User.role == role)
+        result = await self.db.execute(stmt)
+        user_info = result.scalar_one_or_none()
+        if not user_info:
+            raise HTTPException(status_code=404, detail="User not found")
+        if role == RoleEnum.ADMIN:
+            stmt = select(Admin).where(Admin.id == user_id)
+        elif role == RoleEnum.DOCTOR:
+            stmt = select(Doctor).where(Doctor.id == user_id)
+        elif role == RoleEnum.PATIENT:
+            stmt = select(Patient).where(Patient.id == user_id)
+        else:
+            raise HTTPException(status_code=400, detail="Invalid role")
+        result = await self.db.execute(stmt)
+        return result.scalar_one_or_none()

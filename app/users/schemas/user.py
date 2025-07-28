@@ -9,6 +9,9 @@ class UserBase(MSBaseSchema):
     gender: GenderEnum
     age: Optional[int] = None
 
+    class Config:
+        from_attributes = True
+
 
 class UserCreate(UserBase):
     password: str

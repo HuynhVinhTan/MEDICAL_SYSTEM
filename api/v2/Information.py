@@ -11,13 +11,13 @@ from core.services.oauth2 import authenticate_token
 
 from typing import Union
 
-router_viewInformation=APIRouter(
+router_Information=APIRouter(
     prefix="/v2/information",
-    tags=["View Information"],
+    tags=["Information"],
 )
 
 
-@router_viewInformation.get("/{target_user_id}",
+@router_Information.get("/{target_user_id}",
                    response_model=Union[PatientRead, DoctorRead, AdminRead],
                    status_code=status.HTTP_200_OK)
 async def viewInformationUser(

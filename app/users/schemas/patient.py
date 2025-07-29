@@ -2,6 +2,8 @@ from .user import UserCreate
 from . import MSBaseSchema, MSTimestamp
 from typing import Optional
 
+from app.common.Base import BaseTime
+
 
 class PatientCreate(UserCreate):
     job: str
@@ -14,6 +16,5 @@ class PatientUpdate(MSBaseSchema):
     job: Optional[str]
     insurance_number: Optional[str]
 
-class PatientRead(PatientCreate):
-    created_at: MSTimestamp
-    updated_at: MSTimestamp
+class PatientRead(PatientCreate, BaseTime):
+    pass

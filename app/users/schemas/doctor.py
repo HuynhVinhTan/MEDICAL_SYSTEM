@@ -1,6 +1,7 @@
-from .user import UserBase, UserUpdate, UserCreate
-from . import MSTimestamp, MSBaseSchema, RoleEnum
+from .user import UserCreate
+from . import MSTimestamp
 from typing import Optional
+from app.common.Base import BaseTime
 
 
 class DoctorCreate(UserCreate):
@@ -9,10 +10,9 @@ class DoctorCreate(UserCreate):
     class Config:
         from_attributes = True
 
-class DoctorRead(DoctorCreate):
-    created_at: MSTimestamp
-    updated_at: MSTimestamp
+class DoctorRead(DoctorCreate, BaseTime):
+    pass
 
-class DoctorUpdate():
+class DoctorUpdate(DoctorCreate):
     specialization: Optional[str]
     graduated_at: Optional[str]

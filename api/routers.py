@@ -21,12 +21,14 @@ from api.v2.authentication import Login as login_v2
 from api.v2.schedule import schedule_router as schedule_v2
 from api.v2.certificate import certificate_router as certificate_v2
 from api.v2.viewInformation import router_viewInformation as viewInformation_v2
+from api.v2.appointment import appointment_router as appointment_v2
 
 router.include_router(register_v2)
 router.include_router(login_v2)
 router.include_router(schedule_v2)
 router.include_router(certificate_v2)
 router.include_router(viewInformation_v2)
+router.include_router(appointment_v2)
 
 
 @router.get("/health")

@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 from fastapi import HTTPException, status
 from app.users.schemas.doctorCertificate import createDoctorCertificate as doctorCertificateSchema
 from core.models.certificate import DoctorCertificate
+from core.schemas.base import MSTimestamp
 
 
 
@@ -52,33 +53,6 @@ class verifier:
         if schedule:
             return False
         return True
-
-
-    @staticmethod
-    def validDay(day: datetime):
-        today = datetime.now(timezone.utc)
-        if day > today:
-            raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                                detail="The day is in the future")
-        return None
-
-
-    # @staticmethod
-    # async def canViewUser( user_id: int, request_role: str, target_role: RoleEnum, target_id: int):
-    #     if request_role == RoleEnum.ADMIN.value:
-    #         return True
-    #     elif request_role == RoleEnum.DOCTOR.value and target_role == RoleEnum.PATIENT:
-    #         return True
-    #     elif request_role == RoleEnum.DOCTOR.value and target_role == RoleEnum.DOCTOR:
-    #         if user_id == target_id:
-    #             return True
-    #         else:
-    #             raise HTTPException(status_code=403, detail="You do not have permission to view this user")
-    #     else:
-    #         if user_id == target_id:
-    #             return True
-    #         else:
-    #             raise HTTPException(status_code=403, detail="You do not have permission to view this user")
 
 
     async def canViewUser(self, user_id: int, request_role: str, target_id: int):
@@ -126,3 +100,20 @@ class verifier:
             raise HTTPException(status_code=400, detail="Invalid role")
         result = await self.db.execute(stmt)
         return result.scalar_one_or_none()
+
+
+    @staticmethod
+    def validDay(day: datetime):
+        today = datetime.now(timezone.utc)
+        if day > today:
+            raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                                detail="The day is in the future")
+        return None
+
+    @staticmethod
+    def validTimeFuture(day: datetime):
+        today = datetime.now(timezone.utc)
+        if day < today:
+            raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                                detail="The day is in the past")
+        return True

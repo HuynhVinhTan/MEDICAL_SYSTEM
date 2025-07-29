@@ -51,7 +51,7 @@ class Patient(User):
     __tablename__ = 'patient'
     id = Column(Integer, ForeignKey('users.id'), primary_key=True)
     job = Column(String)
-    insurance_number = Column(String)
+    insurance_number = Column(String, unique=True)
     __mapper_args__ = {
         'polymorphic_identity': RoleEnum.PATIENT
     }

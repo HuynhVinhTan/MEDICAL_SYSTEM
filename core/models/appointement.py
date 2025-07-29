@@ -11,9 +11,10 @@ class Appointment(BaseModel):
     doctor_id = Column(Integer,ForeignKey('doctor.id'))
 
     status = Column(Enum(StatusAppointmentEnum), nullable=False)
-    cancel_reason = Column(String, nullable=False)
+    cancel_reason = Column(String)
     diagnosis = Column(String)
     medical_notes = Column(String)
+    appointment_at = Column(DateTime(timezone=True), nullable=False)
     # relationship Appointment
     doctor = relationship("Doctor", back_populates="appointments")
     patient = relationship("Patient", back_populates="appointments")

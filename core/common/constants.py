@@ -9,7 +9,7 @@ class SortType(int, Enum):
     ASC = -1
 
 
-class StatusAppointmentEnum(Enum):
+class StatusAppointmentEnum(str, Enum):
     PENDING = "pending"
     CONFIRMED = "confirmed"
     COMPLETED = "completed"
@@ -17,19 +17,18 @@ class StatusAppointmentEnum(Enum):
 
 
 
-class GenderEnum(Enum):
+class GenderEnum(str, Enum):
     MALE = "male"
     FEMALE = "female"
     OTHER = "other"
 
 
-
-class RoleEnum(Enum):
+class RoleEnum(str, Enum):
     ADMIN = "ADMIN"
     DOCTOR = "DOCTOR"
     PATIENT = "PATIENT"
 
 
-class StatusInvoiceEnum(Enum):
+class StatusInvoiceEnum(str, Enum):
     UNFINISHED = "unfinished"
     COMPLETED = "completed"

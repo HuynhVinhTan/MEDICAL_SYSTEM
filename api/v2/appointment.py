@@ -25,12 +25,18 @@ async def create_appointment(
 ):
     return await createAppointmentService(request, db)
 
+
+
 @appointment_router.post("/{status}", response_model=CreateAppointmentSchema)
 async def update_appointment_status(
         request: UpdateAppointmentStatusSchema,
         required : TokenData = Depends(authenticate_token),
         db: AsyncSession = Depends(get_async_db_session)
         ):
-    if request.doctor_id != required.doctor_id:
+    if required.role == RoleEnum.ADMIN:
+        pass
+    elif required.role == RoleEnum.PATIENT:
+        raise HTTPException(status_code=403, detail="You are not allowed to update appointment status")
+    elif request.doctor_id != required.doctor_id:
         raise HTTPException(status_code=400, detail="you are not in charge of this patient")
     return await updateAppointmentStatusService(request, db)

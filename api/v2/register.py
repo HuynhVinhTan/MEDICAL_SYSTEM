@@ -16,7 +16,6 @@ register = APIRouter(
 )
 
 
-from core.common.constants import GenderEnum
 @register.post("/admin", status_code=status.HTTP_201_CREATED)
 async def register_admin(
     admin: AdminCreate,

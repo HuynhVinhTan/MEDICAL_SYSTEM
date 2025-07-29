@@ -1,10 +1,9 @@
-from app.users.schemas import user, doctor, patient, admin
+from app.users.schemas import doctor, patient, admin
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from core.common.constants import RoleEnum, GenderEnum
-from core.models.user import User, Doctor, Patient, Admin
+from core.common.constants import RoleEnum
+from core.models.user import Doctor, Patient, Admin
 from core.utils.hashing import Hash
-from fastapi.encoders import jsonable_encoder
 
 
 hash_password = Hash.bcrypt

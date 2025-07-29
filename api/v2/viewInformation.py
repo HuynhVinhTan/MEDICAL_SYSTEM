@@ -1,10 +1,7 @@
 from app.users.schemas import TokenData
 from core.services.informationUser import viewInformation
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, status, Query
 from sqlalchemy.ext.asyncio import AsyncSession
-
-from core.common.constants import RoleEnum
-from core.common.schemas_map import schema_map
 from core.common.database import get_async_db_session
 from app.users.schemas.patient import PatientRead
 from app.users.schemas.admin import AdminRead
@@ -20,15 +17,14 @@ router_viewInformation=APIRouter(
 )
 
 
-@router_viewInformation.get("/{user_id}",
+@router_viewInformation.get("/{target_user_id}",
                    response_model=Union[PatientRead, DoctorRead, AdminRead],
                    status_code=status.HTTP_200_OK)
 async def viewInformationUser(
-    target_user_id: int,
-    target_role: RoleEnum,
-    required : TokenData = Depends(authenticate_token),
-    db: AsyncSession = Depends(get_async_db_session)
+        target_user_id: int,
+        required: TokenData = Depends(authenticate_token),
+        db: AsyncSession = Depends(get_async_db_session)
 ):
-        await verifier.canViewUser(required.id, required.role, target_role, target_user_id)
-        user_schema = schema_map.get(target_role)
-        return await viewInformation(target_user_id, target_role, user_schema, db)
+    db_verifier = verifier(db)
+    target_role = await db_verifier.canViewUser(user_id = required.id, request_role=required.role, target_id=target_user_id)
+    return await viewInformation(target_user_id, target_role, db)

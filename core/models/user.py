@@ -1,3 +1,5 @@
+from enum import unique
+
 from sqlalchemy import Column, Integer, String, ForeignKey, Enum
 from . import RoleEnum, GenderEnum
 from sqlalchemy.orm import relationship

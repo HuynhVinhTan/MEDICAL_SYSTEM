@@ -63,23 +63,38 @@ class verifier:
         return None
 
 
-    @staticmethod
-    async def canViewUser( user_id: int, request_role: RoleEnum, target_role: RoleEnum, target_id: int):
-        if request_role == RoleEnum.ADMIN:
-            return True
-        elif request_role == RoleEnum.DOCTOR and target_role == RoleEnum.PATIENT:
-            return True
-        elif request_role == RoleEnum.DOCTOR and target_role == RoleEnum.DOCTOR:
-            if user_id == target_id:
-                return True
-            else:
-                raise HTTPException(status_code=403, detail="You do not have permission to view this user")
-        else:
-            if user_id == target_id:
-                return True
-            else:
-                raise HTTPException(status_code=403, detail="You do not have permission to view this user")
+    # @staticmethod
+    # async def canViewUser( user_id: int, request_role: str, target_role: RoleEnum, target_id: int):
+    #     if request_role == RoleEnum.ADMIN.value:
+    #         return True
+    #     elif request_role == RoleEnum.DOCTOR.value and target_role == RoleEnum.PATIENT:
+    #         return True
+    #     elif request_role == RoleEnum.DOCTOR.value and target_role == RoleEnum.DOCTOR:
+    #         if user_id == target_id:
+    #             return True
+    #         else:
+    #             raise HTTPException(status_code=403, detail="You do not have permission to view this user")
+    #     else:
+    #         if user_id == target_id:
+    #             return True
+    #         else:
+    #             raise HTTPException(status_code=403, detail="You do not have permission to view this user")
 
+
+    async def canViewUser(self, user_id: int, request_role: str, target_id: int):
+        stmt = select(User).where(User.id == target_id)
+        result = await self.db.execute(stmt)
+        target_user = result.scalar_one_or_none()
+        if not target_user:
+            raise HTTPException(status_code=404, detail="User not found")
+        target_role = target_user.role
+        if request_role == RoleEnum.ADMIN.value:
+            return target_role
+        if user_id == target_id:
+            return target_role
+        if request_role == RoleEnum.DOCTOR.value and target_role == RoleEnum.PATIENT:
+            return target_role
+        raise HTTPException(status_code=403, detail="You do not have permission to view this user")
 
 
     async def DoctorCertificate(self, required: doctorCertificateSchema):

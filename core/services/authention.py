@@ -1,11 +1,14 @@
 from fastapi.security import OAuth2PasswordRequestForm
 from fastapi import Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
-from core.services import query
+from sqlalchemy.testing.config import db_url
+
+from core.services.query import verify
 from core.utils.token import create_access_token, create_refresh_token
 
 async def login( request: OAuth2PasswordRequestForm, db : AsyncSession):
-    query_user=await query.verify_authention(request.username, request.password, db)
+    db_verify = verify(db)
+    query_user=await db_verify.authention(request.username, request.password, db)
     if not query_user:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

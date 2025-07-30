@@ -1,4 +1,3 @@
-from datetime import datetime
 from sqlalchemy import select
 
 from app.users.schemas.schedule import ScheduleDoctorCreate
@@ -8,45 +7,50 @@ from pydantic import EmailStr
 from sqlalchemy.ext.asyncio import AsyncSession
 from core.utils.hashing import Hash
 
-from core.common.constants import RoleEnum  # nếu bạn dùng Enum như vậy
-
-async def verify_db(email: EmailStr, name: str, role: str, db: AsyncSession):
-    query = select(User).where(User.email == email)
-    result = await db.execute(query)
-    user = result.scalar_one_or_none()
-    if not user:
-        return False
-    if user.name.strip().lower() != name.strip().lower():
-        return False
-    if isinstance(user.role, RoleEnum):
-        user_role = user.role.value  # Lấy ra string từ Enum
-    else:
-        user_role = str(user.role)
-    if user_role != role:
-        return False
-    return True
+from core.common.constants import RoleEnum
 
 
-async def verify_authention(username: str, password: str, db: AsyncSession):
-    stmt = select(User).where(User.email == username)
-    result = await db.execute(stmt)
-    user = result.scalar_one_or_none()
-    if not user:
-        return None
-    if not Hash.verify(password, user.password):
-        return None
-    return user
+class verify:
+    def __init__(self, db: AsyncSession):
+        self.db=db
+
+    async def db(self, email: EmailStr, name: str, role: str):
+        query = select(User).where(User.email == email)
+        result = await self.db.execute(query)
+        user = result.scalar_one_or_none()
+        if not user:
+            return False
+        if user.name.strip().lower() != name.strip().lower():
+            return False
+        if isinstance(user.role, RoleEnum):
+            user_role = user.role.value  # Lấy ra string từ Enum
+        else:
+            user_role = str(user.role)
+        if user_role != role:
+            return False
+        return True
 
 
-async def verify_schedule(schedule_add: ScheduleDoctorCreate, db: AsyncSession):
-    if schedule_add.start_time >= schedule_add.end_time:
-        return False
-    stmt = select(ScheduleDoctor).where(
-        ScheduleDoctor.doctor_id == schedule_add.doctor_id,
-        ScheduleDoctor.end_time <= schedule_add.start_time,
-        ScheduleDoctor.start_time >= schedule_add.end_time)
-    result = await db.execute(stmt)
-    schedule = result.scalar_one_or_none()
-    if schedule:
-        return False
-    return True
+    async def authention(self, username: str, password: str):
+        stmt = select(User).where(User.email == username)
+        result = await self.db.execute(stmt)
+        user = result.scalar_one_or_none()
+        if not user:
+            return None
+        if not Hash.verify(password, user.password):
+            return None
+        return user
+
+
+    async def schedule(self, schedule_add: ScheduleDoctorCreate):
+        if schedule_add.start_time >= schedule_add.end_time:
+            return False
+        stmt = select(ScheduleDoctor).where(
+            ScheduleDoctor.doctor_id == schedule_add.doctor_id,
+            ScheduleDoctor.end_time <= schedule_add.start_time,
+            ScheduleDoctor.start_time >= schedule_add.end_time)
+        result = await self.db.execute(stmt)
+        schedule = result.scalar_one_or_none()
+        if schedule:
+            return False
+        return True

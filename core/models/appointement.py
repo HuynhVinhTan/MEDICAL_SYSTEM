@@ -1,5 +1,6 @@
-from sqlalchemy import Integer, String, DateTime, Column, ForeignKey, func, Enum
+from sqlalchemy import Integer, String, DateTime, Column, ForeignKey, Enum
 from sqlalchemy.orm import relationship
+
 from core.common.Base import BaseModel
 from core.common.constants import StatusAppointmentEnum
 
@@ -8,7 +9,7 @@ class Appointment(BaseModel):
     __tablename__ = 'appointment'
     # Forkey
     patient_id = Column(Integer, ForeignKey('patient.id'))
-    doctor_id = Column(Integer,ForeignKey('doctor.id'))
+    doctor_id = Column(Integer, ForeignKey('doctor.id'))
 
     status = Column(Enum(StatusAppointmentEnum), nullable=False)
     cancel_reason = Column(String)
@@ -21,19 +22,7 @@ class Appointment(BaseModel):
     prescription = relationship("Prescription", back_populates="appointments")
     hospitalization = relationship("Hospitalization", back_populates="appointment")
     invoice_medical = relationship("InvoiceMedical", back_populates="appointment")
-
-
-class ScheduleDoctor(BaseModel):
-    __tablename__ = 'schedule_doctor'
-    # Forkey
-    doctor_id = Column(Integer, ForeignKey('doctor.id'))
-
-    start_time = Column(DateTime(timezone=True), nullable=False)
-    end_time = Column(DateTime(timezone=True), nullable=False)
-    note = Column(String)
-    #relationship
-    doctor = relationship("Doctor", back_populates="schedules")
-
+    schedule_appointments = relationship("ScheduleAppointmentDetail", back_populates="appointment", uselist=False)
 
 
 class Hospitalization(BaseModel):
@@ -47,4 +36,3 @@ class Hospitalization(BaseModel):
     # relationship
     appointment = relationship(Appointment, back_populates="hospitalization", uselist=False)
     invoice_hospitalized = relationship("InvoiceHospitalized", back_populates="hospitalization")
-

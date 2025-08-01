@@ -17,8 +17,6 @@ class DrugAllergy(BaseModel):
 class Medicine(BaseModel):
     __tablename__ = 'medicine'
     # Forkey
-    medicine_batch_id = Column(Integer, ForeignKey('medicine_batch.id'))
-
     Medicine_name = Column(String,nullable=False)
     price_unit = Column(Integer, nullable=False)
     quantity = Column(Integer, nullable=False)
@@ -33,6 +31,8 @@ class Medicine(BaseModel):
 
 class MedicineBatch(BaseModel):
     __tablename__ = 'medicine_batch'
+    # forkey
+    medicine_id = Column(Integer, ForeignKey('medicine.id'))
     unit_price = Column(Integer,nullable=False)
     current_quantity = Column(Integer,nullable=False)
     note = Column(String)

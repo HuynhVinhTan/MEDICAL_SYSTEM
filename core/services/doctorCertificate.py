@@ -1,7 +1,9 @@
-from core.models.certificate import DoctorCertificate
-from app.users.schemas.doctorCertificate import createDoctorCertificate as doctorCertificateSchema
-from core.services.query import verifier
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.users.schemas.doctorCertificate import createDoctorCertificate as doctorCertificateSchema
+from core.models.certificate import DoctorCertificate
+from core.services.query import verifier
+
 
 async def createDoctorCertificate(certificate: doctorCertificateSchema, db: AsyncSession):
     db_verifier = verifier(db)

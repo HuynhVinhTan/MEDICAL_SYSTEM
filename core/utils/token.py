@@ -1,27 +1,23 @@
-from jose import jwt, JWTError
-
 from datetime import datetime, timedelta
 
+from jose import jwt, JWTError
+from pydantic import EmailStr
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.users.schemas import TokenData
 from config import (JWT_ACCESS_SECRET_KEY,
                     JWT_REFRESH_SECRET_KEY,
                     ALGORITHM,
                     ACCESS_TOKEN_EXPIRED,
                     REFRESH_TOKEN_EXPIRED)
-
-from pydantic import EmailStr
-
-from app.users.schemas import TokenData
-from core.common.constants import RoleEnum
 from core.services.query import verifier
-from sqlalchemy.ext.asyncio import AsyncSession
 
 
-
-def create_token(data: dict, secret_key, expires_delta: timedelta = None,  algorithms=ALGORITHM,):
+def create_token(data: dict, secret_key, expires_delta: timedelta = None, algorithms=ALGORITHM, ):
     to_encode = data.copy()
     expire = datetime.utcnow() + expires_delta
     to_encode.update({"exp": expire})
-    encoded_jwt = jwt.encode( to_encode, secret_key, algorithm=algorithms)
+    encoded_jwt = jwt.encode(to_encode, secret_key, algorithm=algorithms)
     return encoded_jwt
 
 
@@ -42,8 +38,8 @@ def create_refresh_token(data: dict):
 async def verify_token(token: str, credentials_exception, db: AsyncSession):
     try:
         payload = jwt.decode(token, JWT_ACCESS_SECRET_KEY, algorithms=[ALGORITHM])
-        id : int = payload.get("subId")
-        email : EmailStr = payload.get("subEmail")
+        id: int = payload.get("subId")
+        email: EmailStr = payload.get("subEmail")
         name: str = payload.get("subName")
         role: str = payload.get("role")
         db_verifier = verifier(db)

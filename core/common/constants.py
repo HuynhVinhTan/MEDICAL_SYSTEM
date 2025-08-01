@@ -16,7 +16,6 @@ class StatusAppointmentEnum(str, Enum):
     CANCELLED = "cancelled"
 
 
-
 class GenderEnum(str, Enum):
     MALE = "male"
     FEMALE = "female"

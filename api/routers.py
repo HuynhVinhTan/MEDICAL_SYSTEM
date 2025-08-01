@@ -1,4 +1,5 @@
 from fastapi import APIRouter
+
 # from api.v1.users import router as users_v1
 
 
@@ -12,7 +13,6 @@ router = APIRouter(redirect_slashes=False)
 # @router.get("/health")
 # def health_check():
 #     return {"status": "healthy"}
-
 
 
 from api.v2.register import register as register_v2

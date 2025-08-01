@@ -1,8 +1,10 @@
-from . import MSBaseSchema
 from datetime import datetime
+
+from pydantic import validator
+
 from core.common.constants import StatusAppointmentEnum as StatusEnum
-from typing import Annotated
-from pydantic import Field, validator
+from . import MSBaseSchema
+
 
 class CreateAppointment(MSBaseSchema):
     patient_id: int

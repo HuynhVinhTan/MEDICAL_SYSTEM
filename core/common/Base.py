@@ -1,10 +1,56 @@
-from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy import Column, DateTime, func, Integer
+from fastapi import HTTPException, status
+from sqlalchemy import Column, Integer, DateTime, func, select, and_, String
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import declarative_base
 
 Base = declarative_base()
 
+
+class BaseTimeToDetermine(Base):
+    __abstract__ = True
+    start_time = Column(DateTime(timezone=True), nullable=False)
+    end_time = Column(DateTime(timezone=True), nullable=False)
+
+
 class BaseModel(Base):
-    __abstract__=True
+    __abstract__ = True
     id = Column(Integer, primary_key=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+    deleted_at = Column(DateTime(timezone=True), onupdate=func.now())
+    deleted_by = Column(String)
+
+
+class BaseService:
+    def __init__(self, db):
+        self.db = db
+
+    async def _save(self, instance):
+        try:
+            self.db.add(instance)
+            await self.db.commit()
+            await self.db.refresh(instance)
+            return instance
+        except IntegrityError as e:
+            await self.db.rollback()
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Exists or violates a constraint."
+            )
+        except Exception as e:
+            await self.db.rollback()
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail="An unexpected error occurred."
+            )
+
+    async def _delete(self, instance):
+        await self.db.delete(instance)
+        await self.db.commit()
+
+    async def fetch_one(self, model, **filters):
+        stmt = select(model)
+        if filters:
+            stmt = stmt.where(and_(*(getattr(model, key) == value for key, value in filters.items())))
+        result = await self.db.execute(stmt)
+        return result.scalar_one_or_none()

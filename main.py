@@ -11,7 +11,7 @@ from api.common.handlers import base_error_handler, sqlalchemy_exception_handler
 from core.common.exceptions import MSBaseException
 
 app = FastAPI(
-    title="Anyjob Corporation service",
+    title="MEDICAL SYSTEM API",
     swagger_ui_parameters={
         "persistAuthorization": True,
     },

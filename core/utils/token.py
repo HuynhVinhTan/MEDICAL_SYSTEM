@@ -5,7 +5,7 @@ from jose import jwt, JWTError
 from pydantic import EmailStr
 from sqlalchemy import delete
 
-from app.users.schemas import AccessTokenData
+from app.users.schemas.token import AccessTokenData
 from config import (JWT_ACCESS_SECRET_KEY,
                     JWT_REFRESH_SECRET_KEY,
                     ALGORITHM,
